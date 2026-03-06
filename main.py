@@ -115,10 +115,10 @@ def main() -> None:
                     l.*,
                     m.geometry,
                     STRUCT_PACK(
-                        xmin := ST_XMin(ST_GeomFromWKB(m.geometry)),
-                        ymin := ST_YMin(ST_GeomFromWKB(m.geometry)),
-                        xmax := ST_XMax(ST_GeomFromWKB(m.geometry)),
-                        ymax := ST_YMax(ST_GeomFromWKB(m.geometry))
+                        xmin := ST_XMin(m.geometry),
+                        ymin := ST_YMin(m.geometry),
+                        xmax := ST_XMax(m.geometry),
+                        ymax := ST_YMax(m.geometry)
                     ) AS bbox
                 FROM {table_name} l
                 JOIN mws m USING (uid)
