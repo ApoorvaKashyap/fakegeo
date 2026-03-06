@@ -3,6 +3,7 @@
 import json
 import math
 from random import randint, uniform
+from typing import Any
 
 # Approximate bounding box for Godda district, Jharkhand
 LAT_MIN, LAT_MAX = 21.95, 25.35
@@ -70,16 +71,36 @@ def fake_multipolygon(num_polygons: int | None = None) -> dict:
     return {"type": "MultiPolygon", "coordinates": polygons}
 
 
-def generate_uid_pool(
-    n: int,
-) -> list[tuple[str, dict]]:
-    """Generate *n* shared (uid, geometry) pairs.
+def read_mws(file: str, n: int | None = None) -> list[tuple[Any, Any]]:
+    """read the MWS Parquet File and return a list of (uid, geometry) pairs."""
+    import geopandas as gpd
+    from shapely.geometry import mapping
 
-    Every generator should iterate over this pool so that all
-    layers share the same UIDs and geometries.
+    gdf = gpd.read_parquet(file)
+    gdf.set_crs(epsg=4326, inplace=True)
+
+    if n is not None and len(gdf) > n:
+        gdf = gdf.sample(n=n)
+
+    return list(zip(gdf["uid"], gdf["geom"].apply(mapping), gdf["area_in_ha"]))
+
+def generate_uid_pool(
+    n: int | None = None,
+    file_path: str | None = None,
+) -> list[tuple[str, dict]]:
+    """Generate shared (uid, geometry) pairs.
+
+    When *file_path* is given, reads UIDs/geometries from the
+    parquet file.  Pass *n* to sample a subset; omit it (or pass
+    None) to use every record in the file.
+
+    Without *file_path*, generates *n* random pairs.
     """
+    if file_path:
+        return read_mws(file_path, n=n)
+
     return [
-        (f"{randint(10, 99)}_{randint(100000, 999999)}", fake_multipolygon())
+        (f"{randint(10, 99)}_{randint(100000, 999999)}", fake_multipolygon(), round(uniform(50.0, 3000.0), 6))
         for _ in range(n)
     ]
 

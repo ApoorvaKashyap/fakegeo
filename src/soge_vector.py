@@ -50,7 +50,7 @@ class SogeVectorProvider(BaseProvider):
         "Meherma",
     ]
 
-    def generate_soge(self) -> dict:
+    def generate_soge(self, area_in_ha: float) -> dict:
         """Generate a single fake SOGE feature's properties."""
         agwd_irr = round(uniform(10.0, 300.0), 2)
         agwd_dom = round(uniform(20.0, 200.0), 4)
@@ -61,7 +61,7 @@ class SogeVectorProvider(BaseProvider):
             "agwd_irr": agwd_irr,
             "agwd_tot": agwd_tot,
             "ar_gwr_tot": round(uniform(500.0, 5000.0), 2),
-            "area_in_ha": round(uniform(100.0, 2000.0), 6),
+            "area_in_ha": area_in_ha,
             "class": choice(self.CLASSES),
             "code": randint(1, 4),
             "max_intersection_area_ha": round(uniform(50.0, 1800.0), 6),
@@ -80,7 +80,7 @@ class SogeVectorProvider(BaseProvider):
 def generate_geojson(
     num_features: int = 54,
     output_path: str | None = None,
-    uid_pool: list[tuple[str, dict]] | None = None,
+    uid_pool: list[tuple[str, dict, float]] | None = None,
 ) -> dict:
     """Generate a complete fake GeoJSON FeatureCollection for SOGE data."""
     faker = Faker()
@@ -90,8 +90,8 @@ def generate_geojson(
         uid_pool = generate_uid_pool(num_features)
 
     features = []
-    for uid, geom in uid_pool:
-        props = faker.generate_soge()
+    for uid, geom, area_in_ha in uid_pool:
+        props = faker.generate_soge(area_in_ha)
         props["uid"] = uid
         features.append(make_feature(props, geom))
 

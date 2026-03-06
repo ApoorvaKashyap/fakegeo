@@ -32,9 +32,9 @@ YEARS = list(range(2017, 2025))  # 2017 to 2024
 class IntensityProvider(BaseProvider):
     """Generate fake cropping intensity data matching godda_godda_intensity schema."""
 
-    def generate_intensity(self) -> dict:
+    def generate_intensity(self, area_in_ha: float) -> dict:
         """Generate a single fake cropping intensity feature's properties."""
-        area = round(uniform(100.0, 2000.0), 6)
+        area = area_in_ha
         props: dict = {"area_in_ha": area}
 
         total_sum = 0.0
@@ -70,7 +70,7 @@ class IntensityProvider(BaseProvider):
 def generate_geojson(
     num_features: int = 54,
     output_path: str | None = None,
-    uid_pool: list[tuple[str, dict]] | None = None,
+    uid_pool: list[tuple[str, dict, float]] | None = None,
 ) -> dict:
     """Generate a complete fake GeoJSON FeatureCollection for cropping intensity data."""
     faker = Faker()
@@ -80,8 +80,8 @@ def generate_geojson(
         uid_pool = generate_uid_pool(num_features)
 
     features = []
-    for uid, geom in uid_pool:
-        props = faker.generate_intensity()
+    for uid, geom, area_in_ha in uid_pool:
+        props = faker.generate_intensity(area_in_ha)
         props["uid"] = uid
         features.append(make_feature(props, geom))
 

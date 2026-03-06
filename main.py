@@ -13,7 +13,8 @@ from src.geometry import generate_uid_pool
 from src.intensity import generate_geojson as gen_intensity
 from src.soge_vector import generate_geojson as gen_soge
 
-NUM_FEATURES = 5000
+# Set to None to use ALL MWS IDs, or an integer (e.g. 5000) to sample
+NUM_FEATURES = None
 
 GENERATORS = {
     "aquifer_vector_godda_godda": gen_aquifer,
@@ -25,11 +26,15 @@ GENERATORS = {
 }
 
 
+MWS_SOURCE = "../test-data/MWSv2.parquet"
+
+
 def main() -> None:
     console = Console()
 
-    console.print(f"[bold]Generating shared UID pool ({NUM_FEATURES:,} entries)…")
-    uid_pool = generate_uid_pool(NUM_FEATURES)
+    label = "all" if NUM_FEATURES is None else f"{NUM_FEATURES:,}"
+    console.print(f"[bold]Generating shared UID pool ({label} entries) from {MWS_SOURCE}…")
+    uid_pool = generate_uid_pool(NUM_FEATURES, MWS_SOURCE)
 
     table = Table(title="Fake GeoJSON Generation")
     table.add_column("Dataset", style="cyan")

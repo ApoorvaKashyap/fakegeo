@@ -55,7 +55,7 @@ class DeltaGWellDepthProvider(BaseProvider):
             }
         )
 
-    def generate_deltaG_well_depth(self) -> dict:
+    def generate_deltaG_well_depth(self, area_in_ha: float) -> dict:
         """Generate a single fake well depth DeltaG feature's properties."""
         props: dict = {}
 
@@ -68,7 +68,7 @@ class DeltaGWellDepthProvider(BaseProvider):
             props[net_key] = round(uniform(-50.0, 100.0), 6)
 
         # Common metadata
-        props["area_in_ha"] = round(uniform(50.0, 3000.0), 6)
+        props["area_in_ha"] = area_in_ha
         props["id"] = randint(800000, 900000)
 
         return props
@@ -77,7 +77,7 @@ class DeltaGWellDepthProvider(BaseProvider):
 def generate_geojson(
     num_features: int = 54,
     output_path: str | None = None,
-    uid_pool: list[tuple[str, dict]] | None = None,
+    uid_pool: list[tuple[str, dict, float]] | None = None,
 ) -> dict:
     """Generate a complete fake GeoJSON FeatureCollection for well depth DeltaG data."""
     faker = Faker()
@@ -87,8 +87,8 @@ def generate_geojson(
         uid_pool = generate_uid_pool(num_features)
 
     features = []
-    for uid, geom in uid_pool:
-        props = faker.generate_deltaG_well_depth()
+    for uid, geom, area_in_ha in uid_pool:
+        props = faker.generate_deltaG_well_depth(area_in_ha)
         props["uid"] = uid
         features.append(make_feature(props, geom))
 

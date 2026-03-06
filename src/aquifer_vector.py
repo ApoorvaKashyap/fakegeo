@@ -55,9 +55,9 @@ class AquiferVectorProvider(BaseProvider):
     ZONE_M_VALUES = ["0 - 10", "10 - 20", "20 - 50"]
     PER_CM_VALUES = ["10-4 - 10-2", "10-6 - 10-4", "10-3 - 10-1"]
 
-    def generate_aquifer_vector(self) -> dict:
+    def generate_aquifer_vector(self, area_in_ha: float) -> dict:
         """Generate a single fake aquifer vector feature's properties."""
-        area = round(uniform(50.0, 5000.0), 6)
+        area = area_in_ha
 
         return {
             "%_area_aquifer": round(uniform(0.1, 100.0), 6),
@@ -95,7 +95,7 @@ class AquiferVectorProvider(BaseProvider):
 def generate_geojson(
     num_features: int = 107,
     output_path: str | None = None,
-    uid_pool: list[tuple[str, dict]] | None = None,
+    uid_pool: list[tuple[str, dict, float]] | None = None,
 ) -> dict:
     """Generate a complete fake GeoJSON FeatureCollection for aquifer data."""
     faker = Faker()
@@ -105,8 +105,8 @@ def generate_geojson(
         uid_pool = generate_uid_pool(num_features)
 
     features = []
-    for uid, geom in uid_pool:
-        props = faker.generate_aquifer_vector()
+    for uid, geom, area_in_ha in uid_pool:
+        props = faker.generate_aquifer_vector(area_in_ha)
         props["uid"] = uid
         features.append(make_feature(props, geom))
 
